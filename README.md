@@ -2,7 +2,7 @@
 Running analysis script:
 
 ```bash
-python cyberDMR.py --out-dir <out_dir> --group1 control --group2 treatment --in-dir <input_directory>
+python cyberDMR.py  --in-dir <input_directory> --out-dir <out_dir> --group1 control --group2 treatment --chroms chr1
 ```
 Outputs `cyberDMR_result.bed` and `in_cyber.lab` files in output directory.
 
