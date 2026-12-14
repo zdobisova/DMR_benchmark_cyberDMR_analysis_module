@@ -24,9 +24,9 @@ The file contains 11 tab-delimited columns without headers:
 
 
 ## Omnibenchmark
-Omnibenchmark expects an output gzip file containing the predicted DMRs.
+Omnibenchmark expects an output bed file containing the predicted DMRs.
 
 The following can be used for debugging the module:
 ```bash
-python run_cyberDMR.py --output_dir idk --name cyberdmr --output methods.called_DMRs=out/cyberdmr_predicted.gz --data out/cyberDMR_sim.tar.gz
+python run_cyberDMR.py --output_dir idk --name cyberdmr --output methods.called_DMRs=out/cyberdmr_predicted.bed --data out/cyberDMR_sim.tar.gz
 ```

@@ -4,7 +4,7 @@ import subprocess
 import tarfile
 import tempfile
 import re
-import gzip
+import shutil
 
 argument_parser = argparse.ArgumentParser(description="Run simulation script")
 argument_parser.add_argument("--output_dir")
@@ -15,7 +15,7 @@ argument_parser.add_argument("--data")
 args = argument_parser.parse_args()
 data_tar = args.data
 output_filename = args.output.split("methods.called_DMRs=")[1]
-output_dir = output_filename.replace(".gz", "")
+output_dir = output_filename.replace(".bed", "")
 os.makedirs(output_dir, exist_ok=True)
 
 
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as temp_dir:
         print("Command errors:", e.stderr.decode())
         raise
 
-    # zip up the output directory after running the command
+    # copy results to output file
     results_file_path = os.path.join(output_dir, "cyberDMR_result.bed")
-    with open(results_file_path, 'rb') as src, gzip.open(output_filename, 'wb') as dst:
-        dst.writelines(src)
+    print("Copying results to:", output_filename)
+    shutil.copy(results_file_path, output_filename)    
