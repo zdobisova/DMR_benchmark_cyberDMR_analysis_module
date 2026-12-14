@@ -2,22 +2,69 @@ import argparse
 import os
 import subprocess
 import tarfile
+import tempfile
+import re
 
 argument_parser = argparse.ArgumentParser(description="Run simulation script")
 argument_parser.add_argument("--output_dir")
 argument_parser.add_argument("--name")
 argument_parser.add_argument("--output")
-argument_parser.add_argument("--input")
+argument_parser.add_argument("--data")
 
 args = argument_parser.parse_args()
-output_filename = args.output.split("data=")[1]
+data_tar = args.data
+output_filename = args.output.split("methods.called_DMRs=")[1]
+output_dir = output_filename.replace(".tar.gz", "")
+os.makedirs(output_dir, exist_ok=True)
 
-print(args.input)
-print(args.output)
 
-# #python cyberDMR.py  --in-dir <input_directory> --out-dir <out_dir> --group1 control --group2 treatment --chroms chr1
-# cmd = [
-#     "python",
-#     "cyberDMR.py",
-#     "--in-dir", ""
-# ]
+# create temp directory for extracted data
+with tempfile.TemporaryDirectory() as temp_dir:
+    # extract the tar.gz file to directory
+    print("Retrieving data from:", args.data)
+    print("Extracting data to:", temp_dir)
+    with tarfile.open(data_tar, "r:gz") as tar:
+        tar.extractall(path=temp_dir)
+
+    # find cyberDMR directory in the extracted folder
+    extracted_items = os.listdir(temp_dir)
+    extracted_dirs = os.walk(temp_dir)
+    for root, dirs, files in extracted_dirs:
+        if "cyberdmr" in dirs:
+            cyberdmr_dir = os.path.join(root, "cyberdmr")
+            break
+    print("cyberDMR directory found at:", cyberdmr_dir)
+
+    # define groups based on filenames in the extracted directory
+    groupnames = set([re.sub(r"\d", "", f.replace(".tsv", "")).strip("_") for f in os.listdir(cyberdmr_dir) if f.endswith(".tsv")])
+    group1, group2 = sorted(groupnames)  # sort to ensure consistent order
+    print("Group 1:", group1)
+    print("Group 2:", group2)
+
+    # find chromosome number to be processed
+    with open(os.path.join(cyberdmr_dir, os.listdir(cyberdmr_dir)[0]), "r") as first_file:
+        first_line = first_file.readline()
+        chromosome = re.search(r"chr(\d+)", first_line).group(1)
+        print("Chromosome to be processed:", chromosome)
+
+    # set up command
+    cmd = [
+        "python",
+        "cyberDMR.py",
+        "--in-dir", cyberdmr_dir,
+        "--out-dir", output_dir,
+        "--group1", group1,
+        "--group2", group2,
+        "--chr", chromosome,
+    ]
+    try:
+        process_output = subprocess.run(cmd, check=True, capture_output=True)
+    except subprocess.CalledProcessError as e:
+        print("Command failed with return code:", e.returncode)
+        print("Command output:", e.output.decode())
+        print("Command errors:", e.stderr.decode())
+        raise
+
+    # zip up the output directory after running the command
+    with tarfile.open(output_filename, "w:gz") as tar:
+        tar.add(output_dir, arcname=os.path.basename(output_dir))

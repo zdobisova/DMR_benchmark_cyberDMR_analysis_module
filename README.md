@@ -21,3 +21,12 @@ The file contains 11 tab-delimited columns without headers:
   - p_value – raw p-value
   - q_value – Benjamini–Hochberg adjusted p-value
   - high_var_pro – Proportion of CpG sites exhibiting high within-group variability
+
+
+## Omnibenchmark
+
+## Debugging
+```bash
+python run_cyberDMR.py --output_dir idk --name cyberdmr --output methods.called_DMRs=out/cyberdmr_predicted.tar.gz --data out/cyberDMR_sim.tar.gz
+
+```
