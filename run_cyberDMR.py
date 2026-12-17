@@ -5,6 +5,7 @@ import tarfile
 import tempfile
 import re
 import shutil
+import pandas as pd
 
 argument_parser = argparse.ArgumentParser(description="Run simulation script")
 argument_parser.add_argument("--output_dir")
@@ -69,4 +70,9 @@ with tempfile.TemporaryDirectory() as temp_dir:
     # copy results to output file
     results_file_path = os.path.join(output_dir, "cyberDMR_result.bed")
     print("Copying results to:", output_filename)
-    shutil.copy(results_file_path, output_filename)    
+    shutil.copy(results_file_path, output_filename)
+
+    # read the results file and rename the header
+    df = pd.read_csv(output_filename, sep='\t', header=None)
+    df.columns = ["chr", "start", "end", "numC", "mean_Meth1", "mean_Meth2", "delta", "f_value", "p_value", "q_value", "high_var_pro"]
+    df.to_csv(output_filename, sep='\t', index=False)
